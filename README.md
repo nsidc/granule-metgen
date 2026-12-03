@@ -187,25 +187,23 @@ Notes column key:
  P = Premet file attributes that can be specified in a premet file; when used,
   `premet_dir` must be included in the .ini file.
 
- 1 = Used by MetGenC to populate the time begin and end UMM-G values, eliminating the need
-  for input premet files. If not included in the netCDF global attributes, OC .ini
-  attributes can be specified: `time_start_regex` in lieu of `time_coverage_start` and
-  `time_coverage_duration` in lieu of `time_coverage_end`, for their use and caveats see
-  [Optional Configuration Elements](#optional-configuration-elements).
+ 1 = Used by MetGenC to populate Beginning/EndingDateTime values in UMM-G; when absent from files, the OC attributes
+ time_start_regex and time_coverage_duration, or collection_temporal_ _override can be added to an .ini file to
+ eliminate the need for premet input files. For their use and caveats see [Optional Configuration Elements](#optional-configuration-elements).
 
- 2 = A grid mapping variable is required if the horizontal coordinate variables aren't
-   longitude and latitude and the intent of the data provider is to geolocate
+ 2 = A grid mapping variable is required in files if the horizontal coordinate variables aren't
+   longitude and latitude, and if the intent of the data provider is to geolocate
    the data. `grid_mapping` and `grid_mapping_name` allow programmatic identification of
    the variable holding information about the horizontal coordinate reference system.
 
- 3 = The `crs_wkt` ("coordinate referenc system well known text") value is handed to the
+ 3 = The `crs_wkt` ("coordinate referenc system well known text") attribute value is handed to the
    `CRS` and `Transformer` modules in `pyproj` to conveniently deal
-   with the reprojection of (y,x) values to EPSG 4326 (lon, lat) values.
+   with the reprojection of y,x values to EPSG 4326 (lon, lat) values.
 
- 4 = The `GeoTransform` value provides the pixel size for a file’s data, and is used
-   to calculate padding added to x and y values to create a GPolygon enclosing all
-   of the data; the OC attribute `pixel_size = <value>` can be added to the .ini
-   file to make up for files lacking `GeoTransform`.
+ 4 = The `GeoTransform` attribute is used by MetGenC to glean pixel size for a 
+ file and calculate appropriate y/x padding to create a GPolygon; the OC attribute,
+ `pixel_size = <value>`, can be added to an ini file to make up for files lacking
+ a `GeoTransform` attribute.
 
  5 = The values of the coordinate variable identified by the `standard_name` attribute
    with a value of `projection_x_coordinate` are reprojected and thinned to create a
@@ -215,21 +213,20 @@ Notes column key:
    with a value of `projection_y_coordinate` are reprojected and thinned to create a
    GPolygon, bounding rectangle, etc.
 
- 7 = When a collection's GranuleSpatialRepresentation is defined as Cartesian,
-   MetGenC will generate a bounding rectangle using the
-   NetCDF file's `geospatial_lat_max/min`, `geospatial_lon_max/min` global attributes.
+ 7 = When a collection's GranuleSpatialRepresentation is defined as Cartesian, MetGenC will
+ generate a bounding rectangle using the netCDF file's `geospatial_lat_max/min`, `geospatial_lon_max/min`
+ global attributes; when absent, the OC attribute `collection_geometry_override` can be added to an .ini
+ file to eliminate the need for spatial input files.
 
- 8 = When a netCDF file’s `geospatial_bounds` global attribute contains as a WKT string defining
-   a polygon, and the .ini file contains `prefer_geospatial_bounds = true`, MetGenC will generate
-   a GPolygon from the WKT string. If the `geospatial_bounds_crs` attribute is also present in netCDF files,
-   GPolygon coordinates will be transformed to EPSG:4326 if needed. 
-   The OC .ini attribute for this is `prefer_geospatial_bounds = true`.
+ 8 = When a netCDF file's global attributes include `geospatial_bounds` specifying a WKT
+ polygon string, and the .ini file includes the OC attribute `prefer_geospatial_bounds = true`,
+ MetGenC ignores the grid mapping variable and generates a GPolygon from the WKT string.
 
- 9 = The `geospatial_bounds_crs` netCDF file global attribute specifies the coordinate reference system
-   for the coordinates in the `geospatial_bounds` global attribute. It can be an EPSG identifier (e.g., "EPSG:4326")
-   or other CRS format. When present, MetGenC will transform `geospatial_bounds` coordinates to EPSG:4326 if needed.
-   **If `geospatial_bounds` is `true` and no `geospatial_bounds_crs` attribute exists, the
-   coordinates in the `geospatial_bounds` attribute are assumed to represent points in EPSG:4326.**
+ 9 = When a netCDF file's global attributes include `geospatial _bounds_crs` specifying the
+ coordinate reference system with either an EPSG identifier or another CRS format, MetGenC
+ will transform Polygon coordinates to EPSG:4326 if needed.
+   **If `prefer_geospatial_bounds = true` and no `geospatial_bounds_crs` attribute is present, the
+   coordinates in the `geospatial_bounds` attribute are assumed to represent lat/lon values in EPSG:4326.**
 
 ### How to query a netCDF file for presence of MetGenC-Required Attributes
 On V0 wherever the data are staged (/disks/restricted_ftp or /disks/sidads_staging, etc.) you
