@@ -1,4 +1,4 @@
 myst-parser >= 5.1.0, < 6.0
 sphinx >= 9.1.1, < 10.0
-certifi >= 2026.10.23
+certifi >= 2026.11.20
 idna >= 3.20, < 4.0
